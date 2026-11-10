@@ -1,6 +1,7 @@
 import torch
 from torch.nn.utils.rnn import pad_sequence
 
+
 def collate_fn(dataset_items: list[dict]):
     """
     Collate and pad fields in the dataset items.
@@ -14,7 +15,9 @@ def collate_fn(dataset_items: list[dict]):
             of the tensors.
     """
 
-    audio_lengths = torch.Tensor([item["mix_audio"].shape[-1] for item in dataset_items])
+    audio_lengths = torch.Tensor(
+        [item["mix_audio"].shape[-1] for item in dataset_items]
+    )
 
     mix_audio_list = [item["mix_audio"].squeeze(0) for item in dataset_items]
     s1_audio_list = [item["s1_audio"].squeeze(0) for item in dataset_items]

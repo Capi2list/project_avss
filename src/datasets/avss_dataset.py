@@ -10,6 +10,7 @@ from tqdm import tqdm
 from src.datasets.base_dataset import BaseDataset
 from src.utils.io_utils import ROOT_PATH
 
+
 class AVSSDataset(BaseDataset):
     def __init__(self, part, url, data_dir=None, *args, **kwargs):
         if data_dir is None:
@@ -23,10 +24,9 @@ class AVSSDataset(BaseDataset):
         index = self._create_index(self.part)
         super().__init__(index, *args, **kwargs)
 
-
     def _load_dataset(self):
         arch_path = self._data_dir / "dataset.zip"
-        print(f"Loading dataset")
+        print("Loading dataset")
         wget.download(self.url, str(arch_path))
         shutil.unpack_archive(str(arch_path), str(self._data_dir))
         arch_path.unlink()
@@ -38,7 +38,6 @@ class AVSSDataset(BaseDataset):
         s1_dir = audio_dir / "s1"
         s2_dir = audio_dir / "s2"
 
-        
         for audio_path in tqdm(list(mix_dir.iterdir())):
             filename = audio_path.name
 
@@ -47,11 +46,12 @@ class AVSSDataset(BaseDataset):
             info = torchaudio.info(str(audio_path))
             audio_len = info.num_frames / info.sample_rate
 
-            index.append({
-                "mix_path": str(audio_path.absolute().resolve()),
-                "s1_path": str(s1_path.absolute().resolve()),
-                "s2_path": str(s2_path.absolute().resolve()),
-                "audio_len": audio_len
-            })
+            index.append(
+                {
+                    "mix_path": str(audio_path.absolute().resolve()),
+                    "s1_path": str(s1_path.absolute().resolve()),
+                    "s2_path": str(s2_path.absolute().resolve()),
+                    "audio_len": audio_len,
+                }
+            )
         return index
-

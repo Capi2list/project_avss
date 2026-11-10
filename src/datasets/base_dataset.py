@@ -46,9 +46,7 @@ class BaseDataset(Dataset):
         """
         self._assert_index_is_valid(index)
 
-        index = self._filter_records_from_dataset(
-            index, max_audio_length
-        )
+        index = self._filter_records_from_dataset(index, max_audio_length)
         index = self._shuffle_and_limit_index(index, limit, shuffle_index)
         if not shuffle_index:
             index = self._sort_index(index)
@@ -81,7 +79,6 @@ class BaseDataset(Dataset):
         mix_audio = self.load_audio(mix_audio_path)
         s1_audio = self.load_audio(s1_audio_path)
         s2_audio = self.load_audio(s2_audio_path)
-
 
         instance_data = {
             "mix_audio": mix_audio,
@@ -138,17 +135,13 @@ class BaseDataset(Dataset):
         """
         if self.instance_transforms is not None:
             for transform_name in self.instance_transforms.keys():
-                
                 instance_data[transform_name] = self.instance_transforms[
                     transform_name
                 ](instance_data[transform_name])
         return instance_data
 
     @staticmethod
-    def _filter_records_from_dataset(
-        index: list,
-        max_audio_length
-    ) -> list:
+    def _filter_records_from_dataset(index: list, max_audio_length) -> list:
         """
         Filter some of the elements from the dataset depending on
         the desired max_test_length or max_audio_length.
@@ -202,13 +195,16 @@ class BaseDataset(Dataset):
         """
         for entry in index:
             assert "mix_path" in entry, (
-                "Each dataset item should include field 'mix_path'" " - path to mix audio file."
+                "Each dataset item should include field 'mix_path'"
+                " - path to mix audio file."
             )
             assert "s1_path" in entry, (
-                "Each dataset item should include field 's1_path'" " - path to s1 audio file."
+                "Each dataset item should include field 's1_path'"
+                " - path to s1 audio file."
             )
             assert "s2_path" in entry, (
-                "Each dataset item should include field 's2_path'" " - path to s2 audio file."
+                "Each dataset item should include field 's2_path'"
+                " - path to s2 audio file."
             )
             assert "audio_len" in entry, (
                 "Each dataset item should include field 'audio_len'"
