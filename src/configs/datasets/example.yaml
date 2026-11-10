@@ -4,6 +4,3 @@ train:
 val:
   _target_: src.datasets.AVSSDataset
   part: "val"
-test:
-  _target_: src.datasets.AVSSDataset
-  part: "test"
