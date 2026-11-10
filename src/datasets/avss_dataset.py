@@ -12,7 +12,7 @@ from src.utils.io_utils import ROOT_PATH
 
 
 class AVSSDataset(BaseDataset):
-    def __init__(self, part, url, data_dir=None, *args, **kwargs):
+    def __init__(self, part, url=None, data_dir=None, *args, **kwargs):
         if data_dir is None:
             data_dir = ROOT_PATH / "data" / "datasets" / "dla_dataset"
             data_dir.mkdir(exist_ok=True, parents=True)
@@ -25,6 +25,8 @@ class AVSSDataset(BaseDataset):
         super().__init__(index, *args, **kwargs)
 
     def _load_dataset(self):
+        assert self.url is not None
+
         arch_path = self._data_dir / "dataset.zip"
         print("Loading dataset")
         wget.download(self.url, str(arch_path))

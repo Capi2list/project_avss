@@ -15,4 +15,4 @@ class SISNRLoss(nn.Module):
             s1, est_s2
         ) + scale_invariant_signal_noise_ratio(s1, est_s2)
         best_sisnr = torch.maximum(sisnr1, sisnr2)
-        return -best_sisnr.mean() / 2
+        return {"loss": -best_sisnr.mean() / 2}

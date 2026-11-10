@@ -15,13 +15,11 @@ def collate_fn(dataset_items: list[dict]):
             of the tensors.
     """
 
-    audio_lengths = torch.Tensor(
-        [item["mix_audio"].shape[-1] for item in dataset_items]
-    )
+    audio_lengths = torch.Tensor([item["mix"].shape[-1] for item in dataset_items])
 
-    mix_audio_list = [item["mix_audio"].squeeze(0) for item in dataset_items]
-    s1_audio_list = [item["s1_audio"].squeeze(0) for item in dataset_items]
-    s2_audio_list = [item["s2_audio"].squeeze(0) for item in dataset_items]
+    mix_audio_list = [item["mix"].squeeze(0) for item in dataset_items]
+    s1_audio_list = [item["s1"].squeeze(0) for item in dataset_items]
+    s2_audio_list = [item["s2"].squeeze(0) for item in dataset_items]
 
     mix_audio = pad_sequence(
         mix_audio_list,
@@ -42,9 +40,9 @@ def collate_fn(dataset_items: list[dict]):
     ).unsqueeze(1)
 
     return {
-        "mix_audio": mix_audio,
-        "s1_audio": s1_audio,
-        "s2_audio": s2_audio,
+        "mix": mix_audio,
+        "s1": s1_audio,
+        "s2": s2_audio,
         "audio_lengths": audio_lengths,
         "mix_audio_path": [item["mix_audio_path"] for item in dataset_items],
         "s1_audio_path": [item["s1_audio_path"] for item in dataset_items],

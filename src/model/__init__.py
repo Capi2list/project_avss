@@ -1,5 +1,3 @@
-from src.model.baseline_model import BaselineModel
+from src.model.ConvTasNet import ConvTasNet
 
-__all__ = [
-    "BaselineModel",
-]
+__all__ = ["ConvTasNet"]

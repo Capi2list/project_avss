@@ -32,7 +32,6 @@ class BaseDataset(Dataset):
             index (list[dict]): list, containing dict for each element of
                 the dataset. The dict has required metadata information,
                 such as label and object path.
-            text_encoder (CTCTextEncoder): text encoder.
             target_sr (int): supported sample rate.
             limit (int | None): if not None, limit the total number of elements
                 in the dataset to 'limit' elements.
@@ -81,9 +80,9 @@ class BaseDataset(Dataset):
         s2_audio = self.load_audio(s2_audio_path)
 
         instance_data = {
-            "mix_audio": mix_audio,
-            "s1_audio": s1_audio,
-            "s2_audio": s2_audio,
+            "mix": mix_audio,
+            "s1": s1_audio,
+            "s2": s2_audio,
             "mix_audio_path": mix_audio_path,
             "s1_audio_path": s1_audio_path,
             "s2_audio_path": s2_audio_path,

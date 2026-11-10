@@ -12,7 +12,9 @@ class TCNConvBlock(nn.Module):
         kernel_size=3,
         dilation=1,
     ):
-        super.__init__()
+        super().__init__()
+        self.kernel_size = kernel_size
+        self.dilation = dilation
         self.conv1x1 = nn.Conv1d(
             in_channels=input_channels, out_channels=hidden_size, kernel_size=1
         )
@@ -42,7 +44,9 @@ class TCNConvBlock(nn.Module):
         res = x
         x = self.conv1x1(x)
         x = self.prelu1(x)
+        x = x.transpose(1, 2)
         x = self.norm1(x)
+        x = x.transpose(1, 2)
 
         padding = self.dilation * (self.kernel_size - 1)
         left = padding // 2
@@ -51,7 +55,9 @@ class TCNConvBlock(nn.Module):
 
         x = self.dconv(x)
         x = self.prelu2(x)
+        x = x.transpose(1, 2)
         x = self.norm2(x)
+        x = x.transpose(1, 2)
         sc_x = self.skip_connection(x)
         output = self.residual(x) + res
         return output, sc_x
@@ -104,6 +110,7 @@ class Separator(nn.Module):
         num_repeats=3,
         num_sources=2,
     ):
+        super().__init__()
         self.num_sources = num_sources
         self.input_channels = input_channels
         self.norm = nn.LayerNorm(input_channels)
@@ -127,7 +134,9 @@ class Separator(nn.Module):
 
     def forward(self, x):
         B, N, L = x.shape
+        x = x.transpose(1, 2)
         x = self.norm(x)
+        x = x.transpose(1, 2)
         x = self.input_conv(x)
         x = self.tcn(x)
         x = self.mask_conv(x)
@@ -179,7 +188,8 @@ class ConvTasNet(nn.Module):
             stride=encoder_stride,
         )
 
-    def forward(self, x):
+    def forward(self, mix, **batch):
+        x = mix
         B, _, T = x.shape
         padding = (T - self.encoder_kernel_stride) % self.encoder_kernel_stride
         padding = (self.encoder_kernel_stride - padding) % self.encoder_kernel_stride
@@ -191,4 +201,5 @@ class ConvTasNet(nn.Module):
         x_masked = x_masked.view(B * sources, N, L)
         reconstructed = self.decoder(x_masked)
         reconstructed = reconstructed.view(B, sources, -1)
-        return reconstructed[..., :T]
+        reconstructed = reconstructed[..., :T]
+        return {"est_s1": reconstructed[:, 0:1, :], "est_s2": reconstructed[:, 1:2, :]}
