@@ -1,0 +1,7 @@
+defaults:
+  - /model: visual_encoder
+  - _self_
+
+npz_file_path: ../00026192973.npz
+device: auto
+batch_size: 32
