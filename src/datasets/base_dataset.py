@@ -86,6 +86,8 @@ class BaseDataset(Dataset):
             "mix_audio_path": mix_audio_path,
             "s1_audio_path": s1_audio_path,
             "s2_audio_path": s2_audio_path,
+            "video_s1": data_dict["video_s1"],
+            "video_s2": data_dict["video_s2"],
         }
 
         instance_data = self.preprocess_data(instance_data)

@@ -20,6 +20,20 @@ def collate_fn(dataset_items: list[dict]):
     mix_audio_list = [item["mix"].squeeze(0) for item in dataset_items]
     s1_audio_list = [item["s1"].squeeze(0) for item in dataset_items]
     s2_audio_list = [item["s2"].squeeze(0) for item in dataset_items]
+    v1_audio_list = [item["s2"].squeeze(0) for item in dataset_items]
+    v2_audio_list = [item["s2"].squeeze(0) for item in dataset_items]
+
+    emb_s1 = pad_sequence(
+        v1_audio_list,
+        batch_first=True,
+        padding_value=0.0,
+    )
+
+    emb_s2 = pad_sequence(
+        v2_audio_list,
+        batch_first=True,
+        padding_value=0.0,
+    )
 
     mix_audio = pad_sequence(
         mix_audio_list,
@@ -47,4 +61,6 @@ def collate_fn(dataset_items: list[dict]):
         "mix_audio_path": [item["mix_audio_path"] for item in dataset_items],
         "s1_audio_path": [item["s1_audio_path"] for item in dataset_items],
         "s2_audio_path": [item["s2_audio_path"] for item in dataset_items],
+        "emb_s1": emb_s1,
+        "emb_s2": emb_s2,
     }
