@@ -43,7 +43,7 @@ def move_batch_transforms_to_device(batch_transforms, device):
                 transforms[transform_name] = transforms[transform_name].to(device)
 
 
-def get_dataloaders(config, device):
+def get_dataloaders(config, device, visual_encoder=None):
     """
     Create dataloaders for each of the dataset partitions.
     Also creates instance and batch transforms.
@@ -67,7 +67,7 @@ def get_dataloaders(config, device):
     for dataset_partition in config.datasets.keys():
         # dataset partition init
         dataset = instantiate(
-            config.datasets[dataset_partition]
+            config.datasets[dataset_partition], visual_encoder=visual_encoder
         )  # instance transforms are defined inside
 
         assert config.dataloader.batch_size <= len(dataset), (

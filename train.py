@@ -2,7 +2,7 @@ import warnings
 
 import hydra
 import torch
-from hydra.utils import instantiate
+from hydra.utils import instantiate, to_absolute_path
 from omegaconf import OmegaConf
 
 from src.datasets.data_utils import get_dataloaders
@@ -33,9 +33,13 @@ def main(config):
     else:
         device = config.trainer.device
 
+    # setup pretrained visual encoder
+    visual_encoder = instantiate(config.visual_encoder).to(device)
     # setup data_loader instances
     # batch_transforms should be put on device
-    dataloaders, batch_transforms = get_dataloaders(config, device)
+    dataloaders, batch_transforms = get_dataloaders(
+        config, device, visual_encoder=visual_encoder
+    )
 
     # build model architecture, then print to console
     model = instantiate(config.model).to(device)

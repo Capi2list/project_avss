@@ -1,0 +1,13 @@
+_target_: src.model.AV_ConvTasNet
+encoder_channels: 512
+encoder_kernel_size: 16
+encoder_stride: 8
+bottleneck_channels: 128
+hidden_size: 512
+sc_channels: 128
+kernel_size: 3
+num_blocks: 8
+num_repeats: 3
+num_sources: 2
+video_dim: 512
+video_hidden: 256
