@@ -1,0 +1,53 @@
+defaults:
+  - model: av_sepformer
+  - writer: cometml
+  - metrics: example
+  - datasets: example
+  - dataloader: example
+  - transforms: example_only_instance
+  - visual_encoder: example
+  - _self_
+
+writer:
+  run_name: av_sepformer
+
+dataloader:
+  batch_size: 8
+
+optimizer:
+  _target_: torch.optim.Adam
+  lr: 1.5e-4
+  betas: [0.9, 0.999]
+  weight_decay: 0.0
+
+lr_scheduler:
+  _target_: torch.optim.lr_scheduler.ReduceLROnPlateau
+  mode: min
+  factor: 0.5
+  patience: 2 # Reduce on the third consecutive epoch without improvement.
+  threshold: 0.01
+  threshold_mode: abs
+  min_lr: 1.0e-6
+
+loss_function:
+  _target_: src.loss.fixed_order_si_snr.FixedSISNRLoss
+
+trainer:
+  log_step: 10
+  n_epochs: 100
+  epoch_len: null
+  device_tensors: [s1, s2, mix, emb_s1, emb_s2]
+  device: auto
+  resume_from: null
+  override: false
+  monitor: min val_loss
+  monitor_min_delta: 0.01
+  lr_scheduler_monitor: val_loss
+  warmup_fraction: 0.05
+  warmup_start_factor: 0.001
+  early_stop: 5
+  max_grad_norm: 5.0
+  skip_oom: false
+  save_period: 5
+  save_dir: saved_av_sepformer
+  seed: 1

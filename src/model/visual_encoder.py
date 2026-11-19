@@ -18,6 +18,7 @@ class VisualEncoder(nn.Module):
             raise FileNotFoundError(code_repo_path)
         if not str(code_repo_path) in sys.path:
             sys.path.insert(0, str(code_repo_path))
+        
         lip_module = importlib.import_module("lipreading.model")
         model_config = config.model
         self.mode = config.mode

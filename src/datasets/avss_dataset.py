@@ -38,8 +38,8 @@ class AVSSDataset(BaseDataset):
             emb_dir.mkdir(exist_ok=True, parents=True)
         self.url = url
         self.part = part
-        self._data_dir = Path(data_dir)
-        self._emb_dir = Path(emb_dir)
+        self._data_dir = Path(data_dir).expanduser()
+        self._emb_dir = Path(emb_dir).expanduser()
         self.visual_encoder = visual_encoder
         self.precalculated_emb = any(self._emb_dir.iterdir())
         if not any(self._data_dir.iterdir()):

@@ -1,0 +1,13 @@
+_target_: src.model.av_sepformer.AVSepFormer
+channels: 256
+video_dim: 512
+encoder_kernel_size: 16
+encoder_stride: 8
+chunk_size: 160
+chunk_hop: 80
+num_heads: 8
+num_intra_layers: 4
+num_inter_layers: 4
+feedforward_dim: 256
+num_visual_layers: 4
+dropout: 0.1
