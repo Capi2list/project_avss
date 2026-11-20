@@ -27,6 +27,7 @@ class AVSSDataset(BaseDataset):
         emb_dir=None,
         url=None,
         data_dir=None,
+        len=None,
         *args,
         **kwargs
     ):
@@ -40,6 +41,7 @@ class AVSSDataset(BaseDataset):
         self.part = part
         self._data_dir = Path(data_dir)
         self._emb_dir = Path(emb_dir)
+        self.len = len
         self.visual_encoder = visual_encoder
         self.precalculated_emb = any(self._emb_dir.iterdir())
         if not any(self._data_dir.iterdir()):
@@ -101,4 +103,4 @@ class AVSSDataset(BaseDataset):
                     "video_s2": embedding_s2,
                 }
             )
-        return index
+        return index[: self.len]

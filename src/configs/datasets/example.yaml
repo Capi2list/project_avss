@@ -4,3 +4,4 @@ train:
 val:
   _target_: src.datasets.AVSSDataset
   part: "val"
+  len: 500

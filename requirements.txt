@@ -1,6 +1,6 @@
-torch
-torchvision
-torchaudio
+torch==2.5.1
+torchvision==0.20.1
+torchaudio==2.5.1
 torchmetrics
 datasets
 soundfile
@@ -13,6 +13,8 @@ wandb
 comet_ml
 hydra-core
 sru
+wget
+setuptools==81.0.0
 
 black
 isort
