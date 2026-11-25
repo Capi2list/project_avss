@@ -194,7 +194,7 @@ class TFDomainSelfAttention(nn.Module):
                 )
             )
 
-        self.proj = nn.Sequential(
+        self.attn_concat_proj = nn.Sequential(
             *[
                 nn.Conv2d(
                     in_channels=self.in_chan,
@@ -229,7 +229,7 @@ class TFDomainSelfAttention(nn.Module):
         x = V.view([self.n_head, batch_size, emb_dim, time, freq])
         x = x.transpose(0, 1).contiguous()
         x = x.view([batch_size, self.n_head * emb_dim, time, freq])
-        x = self.proj(x)
+        x = self.attn_concat_proj(x)
         x = x + residual
         return x
 

@@ -128,7 +128,7 @@ class Inferencer(BaseTrainer):
         if metrics is not None:
             for met in self.metrics["inference"]:
                 metrics.update(met.name, met(**batch))
-
+        """
         # Some saving logic. This is an example
         # Use if you need to save predictions on disk
 
@@ -152,7 +152,7 @@ class Inferencer(BaseTrainer):
             if self.save_path is not None:
                 # you can use safetensors or other lib here
                 torch.save(output, self.save_path / part / f"output_{output_id}.pth")
-
+        """
         return batch
 
     def _inference_part(self, part, dataloader):
