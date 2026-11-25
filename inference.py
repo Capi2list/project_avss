@@ -31,9 +31,7 @@ def main(config):
 
     # setup data_loader instances
     # batch_transforms should be put on device
-    #dataloaders, batch_transforms = get_dataloaders(config, device)
-    visual_encoder = instantiate(config.visual_encoder).to(device).eval()
-    dataloaders, batch_transforms = get_dataloaders(config, device, visual_encoder=visual_encoder)
+    dataloaders, batch_transforms = get_dataloaders(config, device)
 
     # build model architecture, then print to console
     model = instantiate(config.model).to(device)

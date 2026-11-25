@@ -1,18 +1,18 @@
+import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
-import math
 from torch.utils.checkpoint import checkpoint
 
 
-def sinusoidal_positions(l, c, device, dtype):
-    "Positional encoding from: https://arxiv.org/pdf/2306.14170"
-    pos = torch.arange(l, device=device, dtype=torch.float32)[:, None]
-    freq = torch.exp(
-        torch.arange(0, c, 2, device=device, dtype=torch.float32)
-        * (-math.log(10000.0) / c)
+def sinusoidal_positions(length, channels, device, dtype):
+    positions = torch.arange(length, device=device, dtype=torch.float32)[:, None]
+    frequencies = torch.exp(
+        torch.arange(0, channels, 2, device=device, dtype=torch.float32)
+        * (-math.log(10000.0) / channels)
     )
-    angles = pos * freq
+    angles = positions * frequencies
     return torch.stack((angles.sin(), angles.cos()), dim=-1).flatten(1).to(dtype)
 
 
@@ -24,7 +24,6 @@ def safe_padding_mask(valid):
 
 
 class VisualTemporalBlock(nn.Module):
-    "Block with processing video embeddings with time context"
     def __init__(self, channels):
         super().__init__()
         self.depthwise = nn.Conv1d(channels, channels, 3, padding=1, groups=channels)
@@ -39,7 +38,6 @@ class VisualTemporalBlock(nn.Module):
 
 
 class CrossModalTransformer(nn.Module):
-    "Fusion part AV-sepformer model"
     def __init__(self, channels, num_heads, feedforward_dim, dropout):
         super().__init__()
         self.attention = nn.MultiheadAttention(
@@ -69,9 +67,13 @@ class CrossModalTransformer(nn.Module):
 
 
 class AVSepFormer(nn.Module):
+    """Visual-conditioned target extraction, adapted to two-source AVSS batches.
+
+    Inputs: mix [B, 1, T], mouth embeddings [B, Tv, video_dim].
+    The same target extractor is used for both people. Audio encoding and
+    intra-chunk transformers are evaluated once and shared between the targets.
     """
-    AV-sepformer implementation from: https://arxiv.org/pdf/2306.14170
-    """
+
     def __init__(
         self,
         channels=256,
@@ -333,6 +335,6 @@ class AVSepFormer(nn.Module):
         }
 
     def extract(self, mix, embeddings, audio_lengths=None, video_lengths=None):
-        """Extract one person audio from mixed audio"""
+        """Extract one person, without requiring the second person's video"""
         prepared = self._prepare_audio(mix, audio_lengths)
         return self._extract_target(prepared, embeddings, video_lengths)

@@ -1,0 +1,157 @@
+diff --git a/src/configs/datasets/example.yaml b/src/configs/datasets/example.yaml
+index 60cc80e..b538b98 100644
+--- a/src/configs/datasets/example.yaml
++++ b/src/configs/datasets/example.yaml
+@@ -1,6 +1,8 @@
+ train:
+   _target_: src.datasets.AVSSDataset
+   part: "train"
++  data_dir: ~/datasets/dla_dataset
+ val:
+   _target_: src.datasets.AVSSDataset
+   part: "val"
++  data_dir: ${datasets.train.data_dir}
+diff --git a/src/datasets/avss_dataset.py b/src/datasets/avss_dataset.py
+index b225da1..2c4e66e 100644
+--- a/src/datasets/avss_dataset.py
++++ b/src/datasets/avss_dataset.py
+@@ -38,8 +38,8 @@ class AVSSDataset(BaseDataset):
+             emb_dir.mkdir(exist_ok=True, parents=True)
+         self.url = url
+         self.part = part
+-        self._data_dir = Path(data_dir)
+-        self._emb_dir = Path(emb_dir)
++        self._data_dir = Path(data_dir).expanduser()
++        self._emb_dir = Path(emb_dir).expanduser()
+         self.visual_encoder = visual_encoder
+         self.precalculated_emb = any(self._emb_dir.iterdir())
+         if not any(self._data_dir.iterdir()):
+diff --git a/src/datasets/data_utils.py b/src/datasets/data_utils.py
+index 1bc8151..d8cdbdb 100644
+--- a/src/datasets/data_utils.py
++++ b/src/datasets/data_utils.py
+@@ -66,9 +66,15 @@ def get_dataloaders(config, device, visual_encoder=None):
+     dataloaders = {}
+     for dataset_partition in config.datasets.keys():
+         # dataset partition init
+-        dataset = instantiate(
+-            config.datasets[dataset_partition], visual_encoder=visual_encoder
+-        )  # instance transforms are defined inside
++        try:
++            dataset = instantiate(
++                config.datasets[dataset_partition], visual_encoder=visual_encoder
++            )  # instance transforms are defined inside
++        except Exception as error:
++            while error.__cause__ is not None:
++                error = error.__cause__
++            print(f"Dataset error {dataset_partition}: {str(error)}", flush=True)
++            raise error
+ 
+         assert config.dataloader.batch_size <= len(dataset), (
+             f"The batch size ({config.dataloader.batch_size}) cannot "
+diff --git a/src/loss/__init__.py b/src/loss/__init__.py
+index 4c4a3bf..e0077fd 100644
+--- a/src/loss/__init__.py
++++ b/src/loss/__init__.py
+@@ -1,2 +1,3 @@
+ from src.loss.ctc_loss import CTCLossWrapper
+ from src.loss.si_snr import SISNRLoss
++from src.loss.fixed_order_si_snr import FixedSISNRLoss
+diff --git a/src/metrics/tracker.py b/src/metrics/tracker.py
+index 314be33..ac442a2 100644
+--- a/src/metrics/tracker.py
++++ b/src/metrics/tracker.py
+@@ -24,7 +24,7 @@ class MetricTracker:
+         Reset all metrics after epoch end.
+         """
+         for col in self._data.columns:
+-            self._data[col].values[:] = 0
++            self._data.loc[:, :] = 0
+ 
+     def update(self, key, value, n=1):
+         """
+diff --git a/src/model/visual_encoder.py b/src/model/visual_encoder.py
+index 08dd355..42dbde3 100644
+--- a/src/model/visual_encoder.py
++++ b/src/model/visual_encoder.py
+@@ -18,6 +18,7 @@ class VisualEncoder(nn.Module):
+             raise FileNotFoundError(code_repo_path)
+         if not str(code_repo_path) in sys.path:
+             sys.path.insert(0, str(code_repo_path))
++        
+         lip_module = importlib.import_module("lipreading.model")
+         model_config = config.model
+         self.mode = config.mode
+diff --git a/src/trainer/base_trainer.py b/src/trainer/base_trainer.py
+index 74292b6..d4819fb 100644
+--- a/src/trainer/base_trainer.py
++++ b/src/trainer/base_trainer.py
+@@ -165,6 +165,9 @@ class BaseTrainer:
+         for epoch in range(self.start_epoch, self.epochs + 1):
+             self._last_epoch = epoch
+             result = self._train_epoch(epoch)
++            if isinstance(self.lr_scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
++                metric_name = self.cfg_trainer.get("lr_scheduler_monitor","val_loss")
++                self.lr_scheduler.step(result[metric_name])
+ 
+             # save logged information into logs dict
+             logs = {"epoch": epoch}
+@@ -229,7 +232,7 @@ class BaseTrainer:
+                     )
+                 )
+                 self.writer.add_scalar(
+-                    "learning rate", self.lr_scheduler.get_last_lr()[0]
++                    "learning rate", self.optimizer.param_groups[0]["lr"]
+                 )
+                 self._log_scalars(self.train_metrics)
+                 self._log_batch(batch_idx, batch)
+diff --git a/src/trainer/trainer.py b/src/trainer/trainer.py
+index 8113808..baf7aae 100644
+--- a/src/trainer/trainer.py
++++ b/src/trainer/trainer.py
+@@ -6,6 +6,7 @@ from src.logger.utils import plot_spectrogram
+ from src.metrics.tracker import MetricTracker
+ from src.metrics.utils import calc_cer, calc_wer
+ from src.trainer.base_trainer import BaseTrainer
++from torch.optim.lr_scheduler import ReduceLROnPlateau
+ 
+ 
+ class Trainer(BaseTrainer):
+@@ -50,7 +51,7 @@ class Trainer(BaseTrainer):
+             batch["loss"].backward()  # sum of all losses is always called loss
+             self._clip_grad_norm()
+             self.optimizer.step()
+-            if self.lr_scheduler is not None:
++            if self.lr_scheduler is not None and not isinstance(self.lr_scheduler, ReduceLROnPlateau):
+                 self.lr_scheduler.step()
+ 
+         # update metrics for each loss (in case of multiple losses)
+diff --git a/train.py b/train.py
+index 3c4619e..bd38202 100644
+--- a/train.py
++++ b/train.py
+@@ -23,7 +23,6 @@ def main(config):
+         config (DictConfig): hydra experiment config.
+     """
+     set_random_seed(config.trainer.seed)
+-
+     project_config = OmegaConf.to_container(config)
+     logger = setup_saving_and_logging(config)
+     writer = instantiate(config.writer, logger, project_config)
+@@ -61,7 +60,6 @@ def main(config):
+     # epoch_len = number of iterations for iteration-based training
+     # epoch_len = None or len(dataloader) for epoch-based training
+     epoch_len = config.trainer.get("epoch_len")
+-
+     trainer = Trainer(
+         model=model,
+         criterion=loss_function,
+@@ -77,7 +75,7 @@ def main(config):
+         batch_transforms=batch_transforms,
+         skip_oom=config.trainer.get("skip_oom", True),
+     )
+-
++    print("start train")
+     trainer.train()
+ 
+ 

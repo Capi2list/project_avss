@@ -1,10 +1,4 @@
 train: [] # metrics that are calculated during training
 inference: # metrics that are calculated during inference (eval)
   - _target_: src.metrics.SI_SNRIMetric
-    name: "Si_SNRi"
-  - _target_: src.metrics.PESQMetric
-    name: "PESQ"
-  - _target_: src.metrics.STOIPITMetric
-    name: "STOI"
-  - _target_: src.metrics.SDRiMetric
-    name: "SDRi"
+    name: "Si_SNRi" # it is better to avoid spaces in names
