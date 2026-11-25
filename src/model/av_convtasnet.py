@@ -123,6 +123,10 @@ class AV_ConvTasNet(ConvTasNet):
         return reconstructed
 
     def forward(self, mix, emb_s1, emb_s2, **batch):
+        print(mix.shape)
+        print(emb_s1.shape)
+
+        raise ValueError()
         est_s1 = self._frw(mix, emb_s1)
         est_s2 = self._frw(mix, emb_s2)
         return {"est_s1": est_s1, "est_s2": est_s2}

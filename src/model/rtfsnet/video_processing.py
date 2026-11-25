@@ -84,22 +84,16 @@ class VPTransformerBlock(nn.Module):
         )
 
     def forward(self, x):
-        x = self.pos_enc(x)
-        x = x.transpose(1, 2).contiguous()
-        x = self.norm1(x)
-        res1 = x
-        x = self.norm1(x)
-
-        x, _ = self.mhsa(x, x, x)
-        x = x + res1
-        x = self.dropout1(x)
-        x = x + res1
-        x = x.transpose(1, 2).contiguous()
-        res2 = x
-        x = self.norm2(x)
-        x = self.net(x)
-        x = x + res2
-        return x
+        x = self.pos_enc(x).transpose(1, 2).contiguous()  # [B, T, C]
+        residual = x
+        y = self.norm1(x)
+        y, _ = self.mhsa(y, y, y, need_weights=False)
+        x = residual + self.dropout1(y)
+        residual = x
+        y = self.norm2(x.transpose(1, 2).contiguous())  # [B, C, T]
+        y = self.net(y).transpose(1, 2).contiguous()
+        x = residual + y
+        return x.transpose(1, 2).contiguous()
 
 
 class TFARUnit1D(nn.Module):

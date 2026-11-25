@@ -16,7 +16,7 @@ lr_scheduler:
   factor: 0.5
 
 loss_function:
-  _target_: src.loss.SISNRLoss
+  _target_: src.loss.FixedSISNRLoss
 trainer:
   log_step: 50
   n_epochs: 200

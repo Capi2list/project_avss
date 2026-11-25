@@ -6,7 +6,7 @@ from src.model.rtfsnet.encoder import AudioEncoder
 from src.model.rtfsnet.fusion import CAFBlock
 from src.model.rtfsnet.mask_generator import S3Block
 from src.model.rtfsnet.rtfsblock import DualPathRNN, RTFSBlock
-from src.model.rtfsnet.rtsfnet import RTFSNet
+from src.model.rtfsnet.rtfsnet import RTFSNet
 from src.model.rtfsnet.video_processing import VideoProccesing
 from src.model.visual_encoder import VisualEncoder
 
