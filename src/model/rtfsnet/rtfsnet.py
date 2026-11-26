@@ -11,6 +11,12 @@ from src.model.rtfsnet.rtfsblock import RTFSBlock
 
 
 class RTFSNet(nn.Module):
+    """
+    Implementation of a RTFS-Net.
+
+    Expects input to be torch.tensor with [B, 1, T] shape.
+    """
+    
     def __init__(
         self,
         encoder,
