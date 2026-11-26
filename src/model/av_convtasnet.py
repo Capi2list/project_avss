@@ -35,8 +35,8 @@ class VisualEncoder(nn.Module):
         self.upsample = nn.ConvTranspose1d(
             in_channels=output_dim,
             out_channels=output_dim,
-            kernel_size=40,
-            stride=40,
+            kernel_size=80,
+            stride=80,
             padding=0,
             output_padding=0,
         )
@@ -106,14 +106,13 @@ class AV_ConvTasNet(ConvTasNet):
             video_hidden=video_hidden,
         )
 
-    def forward(self, mix, emb_s1, emb_s2, **batch):
+    def _frw(self, mix, video_emb):
         x = mix
         B, _, T = x.shape
         padding = (T - self.encoder_kernel_stride) % self.encoder_kernel_stride
         padding = (self.encoder_kernel_stride - padding) % self.encoder_kernel_stride
         x = nn.functional.pad(x, (0, padding))
         x_enc = self.relu(self.encoder(x))
-        video_emb = torch.cat([emb_s1, emb_s2], dim=1)
         masks = self.separator(x_enc, video_emb)
         x_masked = x_enc.unsqueeze(1) * masks
         B, sources, N, L = x_masked.shape
@@ -121,4 +120,13 @@ class AV_ConvTasNet(ConvTasNet):
         reconstructed = self.decoder(x_masked)
         reconstructed = reconstructed.view(B, sources, -1)
         reconstructed = reconstructed[..., :T]
-        return {"est_s1": reconstructed[:, 0:1, :], "est_s2": reconstructed[:, 1:2, :]}
+        return reconstructed
+
+    def forward(self, mix, emb_s1, emb_s2, **batch):
+        print(mix.shape)
+        print(emb_s1.shape)
+
+        raise ValueError()
+        est_s1 = self._frw(mix, emb_s1)
+        est_s2 = self._frw(mix, emb_s2)
+        return {"est_s1": est_s1, "est_s2": est_s2}
