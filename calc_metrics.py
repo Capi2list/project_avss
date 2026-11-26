@@ -61,13 +61,6 @@ def main():
 
         pred_s1_audio = load_audio(target_s1_path)
         pred_s2_audio = load_audio(target_s1_path)
-        print(
-            mix_audio.shape,
-            target_s1_audio.shape,
-            target_s2_audio.shape,
-            pred_s1_audio.shape,
-            pred_s2_audio.shape,
-        )
         for metric, m_obj in metrics_obj.items():
             value = m_obj(
                 s1=target_s1_audio,
