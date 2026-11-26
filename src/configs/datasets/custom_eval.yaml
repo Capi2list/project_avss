@@ -1,0 +1,3 @@
+val:
+  _target_: src.datasets.CustomDataset
+  data_dir: "data/dla_dataset"
