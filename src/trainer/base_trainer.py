@@ -175,6 +175,9 @@ class BaseTrainer:
             logs = {"epoch": epoch}
             logs.update(result)
 
+            if self.lr_scheduler is not None:
+                self.lr_scheduler.step(result["val_loss"])
+
             # print logged information to the screen
             for key, value in logs.items():
                 self.logger.info(f"    {key:15s}: {value}")

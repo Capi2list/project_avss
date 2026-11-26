@@ -1,6 +1,6 @@
-torch
-torchvision
-torchaudio
+torch==2.5.1
+torchvision==0.20.1
+torchaudio==2.5.1
 torchmetrics
 torchmetrics[audio]
 datasets
@@ -15,6 +15,9 @@ comet_ml
 hydra-core
 huggingface_hub
 wget
+sru
+wget
+setuptools==81.0.0
 
 black
 isort

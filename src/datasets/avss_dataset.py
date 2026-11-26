@@ -28,6 +28,7 @@ class AVSSDataset(BaseDataset):
         emb_dir=None,
         url=None,
         data_dir=None,
+        len=None,
         *args,
         **kwargs
     ):
@@ -102,4 +103,4 @@ class AVSSDataset(BaseDataset):
                     "video_s2": embedding_s2,
                 }
             )
-        return index
+        return index[: self.len]

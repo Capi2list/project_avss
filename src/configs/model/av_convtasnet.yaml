@@ -8,6 +8,6 @@ sc_channels: 128
 kernel_size: 3
 num_blocks: 8
 num_repeats: 3
-num_sources: 2
+num_sources: 1
 video_dim: 512
 video_hidden: 256
