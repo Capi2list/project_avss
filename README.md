@@ -70,6 +70,28 @@ To run inference (evaluate the model or save predictions):
 python3 inference.py HYDRA_CONFIG_ARGUMENTS
 ```
 
+## Demo notebook
+
+Open [avss_demo.ipynb](avss_demo.ipynb) in Kaggle or Google Colab, select runtime (GPU or CPU),
+add testing dataset. In the case of kaggle enable internet for github repository cloning.
+
+In notebook you should change the following set of variables: DATA_DIR, TURTH_DIR, MODELS and output_dir if you want.
+
+'Data_DIR' must contain audio data, with 16kHz sample rate, corresponding the folders 'audio/mix', 'audio/s1', 'audio/s2' and video data
+such as .npz files containing speaker lips for every video frame as images.
+
+Run each cells sequentially. Demo notebook prepares environment, downloads checkpoint weights,
+generate two .wav speech tracks per mixture and computes metrics: SI-SNRi, SDRi, PESQ-WB and STOI.
+
+Predictions, logs, and results are saved in 'OUTPUT_DIR'.
+
+## Generative AI Disclosure
+
+GPT-6.1 Sol High assisted with preparing demo notebook and prompt logs from chat.
+Prompt logs from chat in web version: [genai_prompt_logs](genai_prompt_logs.md)
+
+
+
 ## Credits
 
 This repository is based on a [PyTorch Project Template](https://github.com/Blinorot/pytorch_project_template).
