@@ -30,7 +30,7 @@ lr_scheduler:
   min_lr: 1.0e-6
 
 loss_function:
-  _target_: src.loss.fixed_order_si_snr.FixedSISNRLoss
+  _target_: src.loss.FixedSISNRLoss
 
 trainer:
   log_step: 10
