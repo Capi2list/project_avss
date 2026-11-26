@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import torch
+import torchaudio
 from tqdm.auto import tqdm
 
 from src.metrics.tracker import MetricTracker
@@ -132,26 +135,36 @@ class Inferencer(BaseTrainer):
         # Some saving logic. This is an example
         # Use if you need to save predictions on disk
 
-        batch_size = batch["logits"].shape[0]
-        current_id = batch_idx * batch_size
+        batch_size = batch["est_s1"].shape[0]
 
         for i in range(batch_size):
             # clone because of
             # https://github.com/pytorch/pytorch/issues/1995
-            logits = batch["logits"][i].clone()
-            label = batch["labels"][i].clone()
-            pred_label = logits.argmax(dim=-1)
-
-            output_id = current_id + i
-
-            output = {
-                "pred_label": pred_label,
-                "label": label,
-            }
+            s1_audio = batch["est_s1"][i].clone()
+            s2_audio = batch["est_s2"][i].clone()
 
             if self.save_path is not None:
-                # you can use safetensors or other lib here
-                torch.save(output, self.save_path / part / f"output_{output_id}.pth")
+                s1_dir = self.save_path / part / "s1"
+                s2_dir = self.save_path / part / "s2"
+
+                s1_dir.mkdir(exist_ok=True, parents=True)
+                s2_dir.mkdir(exist_ok=True, parents=True)
+                torchaudio.save(
+                    self.save_path
+                    / part
+                    / "s1"
+                    / (Path(batch["s1_audio_path"][i]).name),
+                    s1_audio.cpu(),
+                    sample_rate=16000,
+                )
+                torchaudio.save(
+                    self.save_path
+                    / part
+                    / "s2"
+                    / (Path(batch["s2_audio_path"][i]).name),
+                    s2_audio.cpu(),
+                    sample_rate=16000,
+                )
 
         return batch
 
