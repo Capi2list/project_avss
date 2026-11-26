@@ -3,6 +3,7 @@ import os
 import shutil
 from pathlib import Path
 
+import soundfile as sf
 import torch
 import torchaudio
 import wget
@@ -69,8 +70,8 @@ class AVSSDataset(BaseDataset):
 
             s1_path = s1_dir / filename
             s2_path = s2_dir / filename
-            info = torchaudio.info(str(audio_path))
-            audio_len = info.num_frames / info.sample_rate
+            info = sf.info(str(audio_path))
+            audio_len = info.frames / info.samplerate
             emb_name = filename.split("_")
             emb_name[1] = emb_name[1].split(".")[0]
             if os.path.exists(self._emb_dir / (emb_name[0] + ".pt")):
