@@ -122,12 +122,6 @@ class DualPathRNN(nn.Module):
         return x[..., :T, :F]
 
 
-"""
-CHANGE THIS FOR YOUR IMPLEMETNSTORKGIOJIOGJOIJGOIgiorjgoijeriog
-!!!
-"""
-
-
 class TFDomainSelfAttention(nn.Module):
     def __init__(
         self,
