@@ -1,20 +1,35 @@
-# Automatic Speech Recognition (ASR) with PyTorch
+# Audio-visual source separation project
 
 <p align="center">
   <a href="#about">About</a> •
+  <a href="#metrics">Metrics</a> •
   <a href="#installation">Installation</a> •
   <a href="#how-to-use">How To Use</a> •
+  <a href="#demo-notebook">Demo notebook</a> •
   <a href="#credits">Credits</a> •
   <a href="#license">License</a>
 </p>
 
 ## About
 
-This repository contains a template for solving ASR task with PyTorch. This template branch is a part of the [HSE DLA course](https://github.com/markovka17/dla) ASR homework. Some parts of the code are missing (or do not follow the most optimal design choices...) and students are required to fill these parts themselves (as well as writing their own models, etc.).
+This repository based on [pytorch_project_template](https://github.com/Blinorot/pytorch_project_template). It contains the implementation of audio-visual source separation models - AV-Sepformer, RTFS-Net and ConvTasNet based on these papers [AV-SepFormer: Cross-Attention SepFormer for Audio-Visual Target Speaker Extraction](https://arxiv.org/pdf/2306.14170), [RTFS-Net: Recurrent Time-Frequency Modelling for Efficient Audio-Visual Speech Separation](https://arxiv.org/pdf/2309.17189) and [Conv-TasNet: Surpassing Ideal Time-Frequency Magnitude Masking for Speech Separation](https://arxiv.org/pdf/1809.07454). Repo contains the demo notebook, so you can easily deploy and test model perfomance on your own dataset. 
 
-See the task assignment [here](https://github.com/markovka17/dla/tree/2024/hw1_asr).
+## Metrics
 
+There is a table that presents models performance on a private DLA dataset. You can measure these metrics on your own dataset using `inference.py`.
+
+| Model                     | SI-SNRi (dB) ↑ | PESQ ↑    | STOI ↑    | SDRi (dB) ↑ |
+| ------------------------- | -------------- | --------- | --------- | ----------- |
+| ConvTasNet                | 5.49           | 1.397     | 0.775     | 5.35        |
+| RTFS-Net-4 (Downsample-2) | 8.71           | 1.834     | 0.861     | 9.25        |
+| RTFS-Net-4 (Downsample-3) | 7.67           | 1.675     | 0.837     | 8.24        |
+| RTFS-Net-4 (Downsample-4) | 8.44           | 1.757     | 0.849     | 9.04        |
+| RTFS-Net-6 (Downsample-2) | 5.62           | 1.489     | 0.795     | 6.29        |
+| RTFS-Net-3 (Downsample-2) | 3.43           | 1.327     | 0.741     | 4.00        |
+| AV-SepFormer              | **10.98**      | **1.972** | **0.890** | **11.36**   |
 ## Installation
+
+Project works on python version 3.11.18.
 
 Follow these steps to install the project:
 
@@ -24,7 +39,7 @@ Follow these steps to install the project:
 
    ```bash
    # create env
-   conda create -n project_env python=PYTHON_VERSION
+   conda create -n project_env python=3.11.18
 
    # activate env
    conda activate project_env
@@ -69,6 +84,35 @@ To run inference (evaluate the model or save predictions):
 ```bash
 python3 inference.py HYDRA_CONFIG_ARGUMENTS
 ```
+You can download models checkpoints:
+
+```bash
+python3 src/scripts/download_data.py --output_dir=OUTPUT_DIR
+```
+To calculate SI-SNRi, SDRi, PESQ and STIO metrics on your outputs use `calc_metrics.py`:
+
+```bash
+python3 calc_metrics.py --truth_dir=TRUTH_DIR --s1_dir=S1_DIR --s2_dir=S2_DIR
+```
+
+## Examples
+
+If you want to replicate the best model checkpoint use `train.yaml` (for example train sepformer):
+
+```bash
+python3 train.py -cn=baseline model=av_sepformer
+```
+
+If you want to run inference with :
+
+```bash
+python3 inference.py -cn=inference
+    model=rtfs_net_4_downsample_2 \
+    datasets=custom_eval \
+    datasets.val.data_dir="PATH_TO_YOUR_DATASET" \
+    inferencer.from_pretrained="PATH_TO_MODEL_CHECKPOINT"
+```
+
 
 ## Demo notebook
 
