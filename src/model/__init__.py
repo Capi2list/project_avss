@@ -1,6 +1,6 @@
 from src.model.av_convtasnet import AV_ConvTasNet
+from src.model.av_sepformer import AVSepFormer
 from src.model.convtasnet import ConvTasNet
-from src.model.models.tdavnet import AVNet
 from src.model.rtfsnet.decoder import Decoder
 from src.model.rtfsnet.encoder import AudioEncoder
 from src.model.rtfsnet.fusion import CAFBlock

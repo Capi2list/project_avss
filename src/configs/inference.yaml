@@ -1,7 +1,7 @@
 defaults:
   - model: rtfs_net_4_downsample_2
   - metrics: example
-  - datasets: example_eval # we do not want to run inference on training data
+  - datasets: custom_eval # we do not want to run inference on training data
   - dataloader: example
   - transforms: example_only_instance
   - visual_encoder: example
