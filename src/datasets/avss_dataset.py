@@ -102,4 +102,4 @@ class AVSSDataset(BaseDataset):
                     "video_s2": embedding_s2,
                 }
             )
-        return index[:100]
+        return index
