@@ -18,6 +18,7 @@ wget
 sru
 wget
 setuptools==81.0.0
+torchcodec
 
 black
 isort

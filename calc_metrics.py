@@ -46,8 +46,6 @@ def main():
     for audio_path in tqdm(list(mix_target.iterdir())):
         N += 1
         filename = audio_path.name
-        emb_name = filename.split("_")
-        emb_name[1] = emb_name[1].split(".")[0]
         target_s1_path = s1_target / filename
         target_s2_path = s2_target / filename
 
@@ -60,14 +58,7 @@ def main():
         target_s2_path = pred_s2_dir / filename
 
         pred_s1_audio = load_audio(target_s1_path)
-        pred_s2_audio = load_audio(target_s1_path)
-        print(
-            mix_audio.shape,
-            target_s1_audio.shape,
-            target_s2_audio.shape,
-            pred_s1_audio.shape,
-            pred_s2_audio.shape,
-        )
+        pred_s2_audio = load_audio(target_s2_path)
         for metric, m_obj in metrics_obj.items():
             value = m_obj(
                 s1=target_s1_audio,

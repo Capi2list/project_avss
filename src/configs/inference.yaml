@@ -1,7 +1,7 @@
 defaults:
-  - model: av_sepformer
+  - model: rtfs_net_4_downsample_2
   - metrics: example
-  - datasets: custom_eval # we do not want to run inference on training data
+  - datasets: example_eval # we do not want to run inference on training data
   - dataloader: example
   - transforms: example_only_instance
   - visual_encoder: example
@@ -11,4 +11,4 @@ inferencer:
   device: auto # device name or "auto"
   save_path: "example" # any name here, can be a dataset name
   seed: 1
-  from_pretrained: "saved/av_sepformer/model_best.pth" # path to the pretrained model
+  from_pretrained: "saved/rtfs_net_4_fixed_mb/checkpoint-epoch140.pth" # path to the pretrained model

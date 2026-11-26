@@ -1,0 +1,57 @@
+_target_: src.model.RTFSNet
+encoder:
+  _target_: src.model.AudioEncoder
+  n_fft: 256
+  hop_length: 128
+  kernel_size: 3
+  stride: 1
+  output_channels: 256
+  bias: false
+ap_block:
+  _target_: src.model.RTFSBlock
+  input_channels: 256
+  hidden_dim: 64
+  kernel_size: 4
+  stride: 2
+  conv_layers: 2
+  rnn_hidden: 32
+  rnn_kernel_size: 8
+  rnn_stride: 1
+  rnn_num_layers: 4
+vp_block:
+  _target_: src.model.VideoProccesing
+  input_channels: 512
+  hidden_dim: 64
+  kernel_size: 3
+  stride: 2
+  conv_layers: 4
+  num_heads: 4
+  ffn_expansion: 4
+  dropout: 0.1
+fusion:
+  _target_: src.model.CAFBlock
+  audio_channels: 256
+  video_channels: 512
+rtfs_block:
+  _target_: src.model.RTFSBlock
+  input_channels: 256
+  hidden_dim: 64
+  kernel_size: 4
+  stride: 2
+  conv_layers: 2
+  rnn_hidden: 32
+  rnn_kernel_size: 8
+  rnn_stride: 1
+  rnn_num_layers: 4
+s3block:
+  _target_: src.model.S3Block
+  channels: 256
+decoder:
+  _target_: src.model.Decoder
+  n_fft: 256
+  hop_length: 128
+  kernel_size: 3
+  stride: 1
+  input_channels: 256
+  bias: false
+r_repeats: 3
