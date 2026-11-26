@@ -12,10 +12,11 @@ class SI_SNRIMetric(BaseMetric):
         super().__init__(*args, **kwargs)
 
     def __call__(self, s1, s2, est_s1, est_s2, mix, **kwargs):
-        sisnr = scale_invariant_signal_noise_ratio(
+        sisnri = scale_invariant_signal_noise_ratio(
             s1, est_s1
         ) + scale_invariant_signal_noise_ratio(s2, est_s2)
-        est = torch.cat([s1, s2], dim=1)
-        mix = mix.expand_as(est)
-        base = scale_invariant_signal_noise_ratio(mix, est).sum(dim=1)
-        return (sisnr - base).mean() / 2
+        base1 = scale_invariant_signal_noise_ratio(mix, s1)
+        base2 = scale_invariant_signal_noise_ratio(mix, s2)
+
+        base = base1 + base2
+        return (sisnri - base).mean() / 2

@@ -23,7 +23,8 @@ class MetricTracker:
         """
         Reset all metrics after epoch end.
         """
-        self._data.loc[:, :] = 0
+        for col in self._data.columns:
+            self._data.loc[:, :] = 0
 
     def update(self, key, value, n=1):
         """

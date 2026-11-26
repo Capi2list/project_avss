@@ -1,7 +1,8 @@
 train:
   _target_: src.datasets.AVSSDataset
   part: "train"
+  data_dir: ~/datasets/dla_dataset
 val:
   _target_: src.datasets.AVSSDataset
   part: "val"
-  len: 500
+  data_dir: ${datasets.train.data_dir}

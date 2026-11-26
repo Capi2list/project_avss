@@ -66,9 +66,15 @@ def get_dataloaders(config, device, visual_encoder=None):
     dataloaders = {}
     for dataset_partition in config.datasets.keys():
         # dataset partition init
-        dataset = instantiate(
-            config.datasets[dataset_partition], visual_encoder=visual_encoder
-        )  # instance transforms are defined inside
+        try:
+            dataset = instantiate(
+                config.datasets[dataset_partition], visual_encoder=visual_encoder
+            )  # instance transforms are defined inside
+        except Exception as error:
+            while error.__cause__ is not None:
+                error = error.__cause__
+            print(f"Dataset error {dataset_partition}: {str(error)}", flush=True)
+            raise error
 
         assert config.dataloader.batch_size <= len(dataset), (
             f"The batch size ({config.dataloader.batch_size}) cannot "
