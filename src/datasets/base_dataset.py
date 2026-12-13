@@ -26,6 +26,7 @@ class BaseDataset(Dataset):
         max_audio_length=None,
         shuffle_index=False,
         instance_transforms=None,
+        has_ground_truth=True
     ):
         """
         Args:
@@ -53,6 +54,7 @@ class BaseDataset(Dataset):
         self._index: list[dict] = index
 
         self.target_sr = target_sr
+        self.has_ground_truth = has_ground_truth
         self.instance_transforms = instance_transforms
 
     def __getitem__(self, ind):
@@ -76,8 +78,12 @@ class BaseDataset(Dataset):
         s2_audio_path = data_dict["s2_path"]
 
         mix_audio = self.load_audio(mix_audio_path)
-        s1_audio = self.load_audio(s1_audio_path)
-        s2_audio = self.load_audio(s2_audio_path)
+        if self.has_ground_truth:
+            s1_audio = self.load_audio(s1_audio_path)
+            s2_audio = self.load_audio(s2_audio_path)
+        else:
+            s1_audio = torch.zeros_like(mix_audio, dtype=torch.float32)
+            s2_audio = torch.zeros_like(mix_audio, dtype=torch.float32)
 
         instance_data = {
             "mix": mix_audio,

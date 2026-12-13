@@ -93,7 +93,7 @@ class Inferencer(BaseTrainer):
         """
         part_logs = {}
         for part, dataloader in self.evaluation_dataloaders.items():
-            logs = self._inference_part(part, dataloader)
+            logs = self._inference_part(part, dataloader, calc_metrics=dataloader.dataset.has_ground_truth)
             part_logs[part] = logs
         return part_logs
 
@@ -148,11 +148,14 @@ class Inferencer(BaseTrainer):
 
                 s1_dir.mkdir(exist_ok=True, parents=True)
                 s2_dir.mkdir(exist_ok=True, parents=True)
+
+                s_name = Path(batch["mix_audio_path"][i]).name
+
                 torchaudio.save(
                     self.save_path
                     / part
                     / "s1"
-                    / (Path(batch["s1_audio_path"][i]).name),
+                    / (s_name),
                     s1_audio.cpu(),
                     sample_rate=16000,
                 )
@@ -160,14 +163,14 @@ class Inferencer(BaseTrainer):
                     self.save_path
                     / part
                     / "s2"
-                    / (Path(batch["s2_audio_path"][i]).name),
+                    / (s_name),
                     s2_audio.cpu(),
                     sample_rate=16000,
                 )
 
         return batch
 
-    def _inference_part(self, part, dataloader):
+    def _inference_part(self, part, dataloader, calc_metrics=True):
         """
         Run inference on a given partition and save predictions
 
@@ -197,7 +200,9 @@ class Inferencer(BaseTrainer):
                     batch_idx=batch_idx,
                     batch=batch,
                     part=part,
-                    metrics=self.evaluation_metrics,
+                    metrics=self.evaluation_metrics if calc_metrics else None,
                 )
-
-        return self.evaluation_metrics.result()
+        if calc_metrics:
+            return self.evaluation_metrics.result()
+        else:
+            return {}

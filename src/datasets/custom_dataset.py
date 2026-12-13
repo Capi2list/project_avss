@@ -36,8 +36,12 @@ class CustomDataset(BaseDataset):
         self.precalculated_emb = any(self._emb_dir.iterdir())
         if not any(self._data_dir.iterdir()):
             self._load_dataset()
+        self.has_ground_truth = True
+        if not os.path.isdir(self._data_dir / "audio" / "s1"):
+            self.has_ground_truth = False
         index = self._create_index()
-        super().__init__(index, *args, **kwargs)
+        
+        super().__init__(index, *args, **kwargs, has_ground_truth=self.has_ground_truth)
 
     def _load_dataset(self):
         assert self.url is not None
@@ -53,14 +57,20 @@ class CustomDataset(BaseDataset):
         audio_dir = self._data_dir / "audio"
         mouth_dir = self._data_dir / "mouths"
         mix_dir = audio_dir / "mix"
-        s1_dir = audio_dir / "s1"
-        s2_dir = audio_dir / "s2"
+        if self.has_ground_truth:
+            s1_dir = audio_dir / "s1"
+            s2_dir = audio_dir / "s2"
 
         for audio_path in tqdm(list(mix_dir.iterdir())):
             filename = audio_path.name
-
-            s1_path = s1_dir / filename
-            s2_path = s2_dir / filename
+            if self.has_ground_truth:
+                s1_path = s1_dir / filename
+                s2_path = s2_dir / filename
+                s1_path = str(s1_path.absolute().resolve())
+                s2_path = str(s2_path.absolute().resolve())
+            else:
+                s1_path = None
+                s2_path = None
             info = sf.info(str(audio_path))
             audio_len = info.frames / info.samplerate
             emb_name = filename.split("_")
@@ -86,8 +96,8 @@ class CustomDataset(BaseDataset):
             index.append(
                 {
                     "mix_path": str(audio_path.absolute().resolve()),
-                    "s1_path": str(s1_path.absolute().resolve()),
-                    "s2_path": str(s2_path.absolute().resolve()),
+                    "s1_path": s1_path,
+                    "s2_path": s2_path,
                     "audio_len": audio_len,
                     "video_s1": embedding_s1,
                     "video_s2": embedding_s2,
