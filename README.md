@@ -12,7 +12,7 @@
 
 ## About
 
-This repository based on [pytorch_project_template](https://github.com/Blinorot/pytorch_project_template). It contains the implementation of audio-visual source separation models - AV-Sepformer, RTFS-Net and ConvTasNet based on these papers [AV-SepFormer: Cross-Attention SepFormer for Audio-Visual Target Speaker Extraction](https://arxiv.org/pdf/2306.14170), [RTFS-Net: Recurrent Time-Frequency Modelling for Efficient Audio-Visual Speech Separation](https://arxiv.org/pdf/2309.17189) and [Conv-TasNet: Surpassing Ideal Time-Frequency Magnitude Masking for Speech Separation](https://arxiv.org/pdf/1809.07454). Repo contains the demo notebook, so you can easily deploy and test model perfomance on your own dataset. 
+This repository based on [pytorch_project_template](https://github.com/Blinorot/pytorch_project_template). It contains the implementation of audio-visual source separation models - AV-Sepformer, RTFS-Net and ConvTasNet based on these papers [AV-SepFormer: Cross-Attention SepFormer for Audio-Visual Target Speaker Extraction](https://arxiv.org/pdf/2306.14170), [RTFS-Net: Recurrent Time-Frequency Modelling for Efficient Audio-Visual Speech Separation](https://arxiv.org/pdf/2309.17189) and [Conv-TasNet: Surpassing Ideal Time-Frequency Magnitude Masking for Speech Separation](https://arxiv.org/pdf/1809.07454). Repo contains the demo notebook, so you can easily deploy and test model perfomance on your own dataset.
 
 ## Metrics
 
@@ -116,18 +116,7 @@ python3 inference.py -cn=inference
 
 ## Demo notebook
 
-Open [avss_demo.ipynb](avss_demo.ipynb) in Kaggle or Google Colab, select runtime (GPU or CPU),
-add testing dataset. In the case of kaggle enable internet for github repository cloning.
-
-In notebook you should change the following set of variables: DATA_DIR, TURTH_DIR, MODELS and output_dir if you want.
-
-'Data_DIR' must contain audio data, with 16kHz sample rate, corresponding the folders 'audio/mix', 'audio/s1', 'audio/s2' and video data
-such as .npz files containing speaker lips for every video frame as images.
-
-Run each cells sequentially. Demo notebook prepares environment, downloads checkpoint weights,
-generate two .wav speech tracks per mixture and computes metrics: SI-SNRi, SDRi, PESQ-WB and STOI.
-
-Predictions, logs, and results are saved in 'OUTPUT_DIR'.
+Demo notebook to deploy model and run inference on a custom dataset. It is recommended to run the notebook in python 3.11 version.
 
 ## Generative AI Disclosure
 
